@@ -1,9 +1,15 @@
+import { useLocation } from "react-router-dom";
 import CategoryCard from "../components/CategoryCard";
 import { categories } from "../data/categories";
 import restaurantImg from "../assets/images/shawarma mall.jpeg";
 import logo from "../assets/images/logo.png";
 
 export default function HomePage() {
+  // قراءة المعاملات من الرابط الحالي لمعرفة إذا كان الدخول عبر QR
+  const location = useLocation();
+  const searchParams = new URLSearchParams(location.search);
+  const isQrMode = searchParams.get("mode") === "qr";
+
   return (
     <section className="relative min-h-screen overflow-hidden text-white">
       {/* Background */}
@@ -20,7 +26,6 @@ export default function HomePage() {
         
         {/* Header مع اللوجو */}
         <div className="mb-10 text-center animate-fade-in-up">
-
           <img
             src={logo}
             alt="Shawarma Mall"
@@ -51,14 +56,19 @@ export default function HomePage() {
 
         {/* Categories */}
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-          {categories.map((item) => (
-            <CategoryCard
-              key={item.id}
-              title={item.name}
-              image={item.image}
-              to={item.path}
-            />
-          ))}
+          {categories.map((item) => {
+            // التعديل السحري هنا: إذا دخل الزبون بالـ QR، نمرر كلمة السر للرابط التالي تلقائياً
+            const targetPath = isQrMode ? `${item.path}?mode=qr` : item.path;
+
+            return (
+              <CategoryCard
+                key={item.id}
+                title={item.name}
+                image={item.image}
+                to={targetPath}
+              />
+            );
+          })}
         </div>
 
       </div>
